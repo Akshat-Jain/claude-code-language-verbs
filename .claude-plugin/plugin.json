@@ -1,6 +1,6 @@
 {
   "name": "language-verbs",
-  "version": "0.3.1",
+  "version": "0.3.2",
   "description": "Learn a language while Claude Code works: the spinner shows simple verbs with their translations.",
   "author": {
     "name": "Akshat Jain"
@@ -12,7 +12,7 @@
     "language": {
       "type": "string",
       "title": "Language to learn",
-      "description": "The spinner shows common verbs in this language. Change it any time in /config.",
+      "description": "The spinner shows common verbs in this language. Change it any time with /plugin configure language-verbs.",
       "options": [
         "Japanese",
         "Spanish",
