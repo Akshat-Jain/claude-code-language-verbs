@@ -28,14 +28,33 @@ const engine = (
   })
 }
 
-test('the Japanese list holds 100 distinct verbs', () => {
-  expect(JAPANESE.length).toBe(100)
-  expect(new Set(JAPANESE.map(v => v.en)).size).toBe(100)
+test('every language has the same 100 English verbs, in the same order', () => {
+  const english = JAPANESE.map(v => v.en)
+  expect(new Set(english).size).toBe(100)
+  for (const verbs of Object.values(LANGUAGES)) {
+    expect(verbs.map(v => v.en)).toEqual(english)
+    for (const verb of verbs) {
+      expect(verb.native.trim().length > 0).toBe(true)
+    }
+  }
+})
+
+test('the picker offers exactly the languages that have verbs', () => {
+  // Keep in step with plugin.json's userConfig.language.options.
+  expect(Object.keys(LANGUAGES)).toEqual([
+    'Japanese', 'Spanish', 'French', 'German', 'Korean', 'Hindi',
+  ])
+})
+
+test('labels show the reading only for languages not in Latin letters', () => {
+  expect(label(LANGUAGES.Spanish[0])).toBe('Eating · comer')
+  expect(label(LANGUAGES.Korean[0])).toBe('Eating · meokda (먹다)')
+  expect(label(LANGUAGES.Hindi[0])).toBe('Eating · khaana (खाना)')
 })
 
 test('a word maps to the same verb every time', () => {
   expect(pick('Photosynthesizing', JAPANESE)).toBe(pick('Photosynthesizing', JAPANESE))
-  expect(label({ en: 'Eating', romaji: 'taberu', kana: 'たべる' })).toBe(
+  expect(label({ en: 'Eating', native: 'たべる', reading: 'taberu' })).toBe(
     'Eating · taberu (たべる)',
   )
 })
@@ -102,5 +121,16 @@ test('the language picked at install is used', { options: { language: 'Japanese'
   expect(status.text).toContain('Japanese spinner verbs are on')
   const ui = await $.ui.mount(spinner('terminal'))
   expect((await ui.find({ type: 'Text' }))?.text).toBe(label(pick('Photosynthesizing', JAPANESE)))
+  await ui.unmount()
+})
+
+test('another language picked at install is used', { options: { language: 'Spanish' } }, async ($, on) => {
+  engine(on)
+  await $.session.start({ cwd: '/', surface: 'terminal', isInteractive: true })
+
+  const status = await $.command.run({ command: 'language-verbs', args: 'status' })
+  expect(status.text).toContain('Spanish spinner verbs are on')
+  const ui = await $.ui.mount(spinner('terminal'))
+  expect((await ui.find({ type: 'Text' }))?.text).toBe(label(pick('Photosynthesizing', LANGUAGES.Spanish)))
   await ui.unmount()
 })
