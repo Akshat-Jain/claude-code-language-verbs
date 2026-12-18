@@ -18,7 +18,7 @@ At the prompt of a Claude Code session in a terminal:
 /plugin install language-verbs --marketplace Akshat-Jain/claude-code-language-verbs
 ```
 
-Answer `y` to add the marketplace, then pick a scope (user scope turns it on in every session).
+Answer `y` to add the marketplace, pick a scope (user scope turns it on in every session), then choose the language you want to learn. Japanese is the first one available.
 
 From a shell:
 
@@ -36,7 +36,7 @@ Requires a recent version of Claude Code (plugins with hooks modules).
 /language-verbs status   # which one is active
 ```
 
-The choice is remembered across sessions. To remove the plugin completely, run `/plugin uninstall language-verbs`; nothing is left behind in your settings.
+The choice is remembered across sessions. To switch languages, open `/config` and change **Language to learn** under the plugin. To remove the plugin completely, run `/plugin uninstall language-verbs`; nothing is left behind in your settings.
 
 ## Notes
 

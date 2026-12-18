@@ -1,9 +1,23 @@
 {
   "name": "language-verbs",
-  "version": "0.1.0",
-  "description": "Learn Japanese while Claude Code works: the spinner shows simple verbs with their romaji and kana.",
-  "author": { "name": "Akshat Jain" },
+  "version": "0.2.0",
+  "description": "Learn a language while Claude Code works: the spinner shows simple verbs with their translations.",
+  "author": {
+    "name": "Akshat Jain"
+  },
   "repository": "https://github.com/Akshat-Jain/claude-code-language-verbs",
   "license": "MIT",
-  "types": "./types/index.d.ts"
+  "types": "./types/index.d.ts",
+  "userConfig": {
+    "language": {
+      "type": "string",
+      "title": "Language to learn",
+      "description": "The spinner shows common verbs in this language. Change it any time in /config.",
+      "options": [
+        "Japanese"
+      ],
+      "default": "Japanese",
+      "required": true
+    }
+  }
 }

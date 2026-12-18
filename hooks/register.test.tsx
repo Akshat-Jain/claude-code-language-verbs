@@ -1,6 +1,8 @@
 import { expect, mock, test } from 'claude-code/testing'
 
-import { VERBS, label, pick } from './verbs'
+import { LANGUAGES, label, pick } from './verbs'
+
+const JAPANESE = LANGUAGES.Japanese
 
 const spinner = (surface: 'terminal' | 'desktop' | 'vscode') =>
   ({
@@ -26,13 +28,13 @@ const engine = (
   })
 }
 
-test('the list holds 100 distinct verbs', () => {
-  expect(VERBS.length).toBe(100)
-  expect(new Set(VERBS.map(v => v.en)).size).toBe(100)
+test('the Japanese list holds 100 distinct verbs', () => {
+  expect(JAPANESE.length).toBe(100)
+  expect(new Set(JAPANESE.map(v => v.en)).size).toBe(100)
 })
 
 test('a word maps to the same verb every time', () => {
-  expect(pick('Photosynthesizing')).toBe(pick('Photosynthesizing'))
+  expect(pick('Photosynthesizing', JAPANESE)).toBe(pick('Photosynthesizing', JAPANESE))
   expect(label({ en: 'Eating', romaji: 'taberu', kana: 'たべる' })).toBe(
     'Eating · taberu (たべる)',
   )
@@ -41,7 +43,7 @@ test('a word maps to the same verb every time', () => {
 test('the terminal and VS Code spinners show the Japanese verb', async ($, on) => {
   engine(on)
   await $.session.start({ cwd: '/', surface: 'terminal', isInteractive: true })
-  const want = label(pick('Photosynthesizing'))
+  const want = label(pick('Photosynthesizing', JAPANESE))
 
   for (const surface of ['terminal', 'vscode'] as const) {
     const ui = await $.ui.mount(spinner(surface))
@@ -71,7 +73,7 @@ test('off brings back the default verbs, and on brings back Japanese', async ($,
 
   await $.command.run({ command: 'language-verbs', args: 'on' })
   ui = await $.ui.mount(spinner('terminal'))
-  expect((await ui.find({ type: 'Text' }))?.text).toBe(label(pick('Photosynthesizing')))
+  expect((await ui.find({ type: 'Text' }))?.text).toBe(label(pick('Photosynthesizing', JAPANESE)))
   await ui.unmount()
 })
 
@@ -89,5 +91,16 @@ test('off is remembered in the next session', async ($, on) => {
 
   const ui = await $.ui.mount(spinner('terminal'))
   expect((await ui.find({ type: 'Text' }))?.text).toBe('Photosynthesizing')
+  await ui.unmount()
+})
+
+test('the language picked at install is used', { options: { language: 'Japanese' } }, async ($, on) => {
+  engine(on)
+  await $.session.start({ cwd: '/', surface: 'terminal', isInteractive: true })
+
+  const status = await $.command.run({ command: 'language-verbs', args: 'status' })
+  expect(status.text).toContain('Japanese spinner verbs are on')
+  const ui = await $.ui.mount(spinner('terminal'))
+  expect((await ui.find({ type: 'Text' }))?.text).toBe(label(pick('Photosynthesizing', JAPANESE)))
   await ui.unmount()
 })

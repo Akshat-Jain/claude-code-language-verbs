@@ -1,7 +1,7 @@
 import { atom, read } from 'claude-code'
 import type { Register } from 'claude-code'
 
-import { label, pick } from './verbs'
+import { DEFAULT_LANGUAGE, LANGUAGES, label, pick, verbsFor } from './verbs'
 
 const COMMAND = 'language-verbs'
 const STORE_KEY = 'isEnabled'
@@ -12,11 +12,19 @@ const isEnabled = atom(IS_ENABLED, true)
 
 const USAGE = `Usage: /${COMMAND} on | off | status`
 
-export const register: Register = on => {
+// `options.language` is what the person picked when installing (or later in
+// /config); a change there reloads this module with the new value.
+export const register: Register = (on, options) => {
+  const language =
+    typeof options.language === 'string' && options.language in LANGUAGES
+      ? options.language
+      : DEFAULT_LANGUAGE
+  const verbs = verbsFor(language)
+
   on('session.start', async ($, e, next) => {
     await $.command.register({
       name: COMMAND,
-      description: 'Turn the Japanese spinner verbs on or off',
+      description: 'Turn the language-learning spinner verbs on or off',
       argumentHint: 'on | off | status',
     })
     const stored = await $.store.get(STORE_KEY)
@@ -35,13 +43,15 @@ export const register: Register = on => {
 
       return {
         text: value
-          ? 'Japanese spinner verbs are on. がんばって!'
-          : 'Japanese spinner verbs are off. Claude Code’s own verbs are back.',
+          ? `${language} spinner verbs are on.`
+          : 'Spinner verbs are off. Claude Code’s own verbs are back.',
       }
     }
 
     const current = await read($, isEnabled)
-    const status = `Japanese spinner verbs are ${current ? 'on' : 'off'}.`
+    const status =
+      `${language} spinner verbs are ${current ? 'on' : 'off'}.` +
+      ' Change the language in /config.'
 
     return { text: arg === '' || arg === 'status' ? `${status}\n${USAGE}` : USAGE }
   }).catch(() => ({ text: `/${COMMAND} could not run. ${USAGE}` }))
@@ -53,6 +63,6 @@ export const register: Register = on => {
       return next(e)
     }
 
-    return next({ ...e, props: { ...e.props, word: label(pick(e.props.word)) } })
+    return next({ ...e, props: { ...e.props, word: label(pick(e.props.word, verbs)) } })
   })
 }

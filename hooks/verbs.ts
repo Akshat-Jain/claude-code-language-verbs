@@ -1,9 +1,11 @@
-// 100 common Japanese verbs (roughly JLPT N5/N4), in dictionary form.
-// `en` is the -ing word the spinner shows; `romaji` and `kana` are the reading.
+// Each language's verbs: `en` is the -ing word the spinner shows, `romaji`
+// and `kana` the reading. A new language is a list here plus its name in
+// plugin.json's `userConfig.language.options`.
 
 export type Verb = { en: string; romaji: string; kana: string }
 
-export const VERBS: readonly Verb[] = [
+// 100 common Japanese verbs (roughly JLPT N5/N4), in dictionary form.
+const JAPANESE: readonly Verb[] = [
   { en: 'Eating', romaji: 'taberu', kana: 'たべる' },
   { en: 'Drinking', romaji: 'nomu', kana: 'のむ' },
   { en: 'Going', romaji: 'iku', kana: 'いく' },
@@ -106,6 +108,17 @@ export const VERBS: readonly Verb[] = [
   { en: 'Trying hard', romaji: 'ganbaru', kana: 'がんばる' },
 ]
 
+export const LANGUAGES: Readonly<Record<string, readonly Verb[]>> = {
+  Japanese: JAPANESE,
+}
+
+export const DEFAULT_LANGUAGE = 'Japanese'
+
+// The verbs for a language, falling back to the default for one not listed.
+export function verbsFor(language: unknown): readonly Verb[] {
+  return (typeof language === 'string' && LANGUAGES[language]) || LANGUAGES[DEFAULT_LANGUAGE]
+}
+
 // What the spinner shows, e.g. "Eating · taberu (たべる)".
 export function label(verb: Verb): string {
   return `${verb.en} · ${verb.romaji} (${verb.kana})`
@@ -113,11 +126,11 @@ export function label(verb: Verb): string {
 
 // Picks a verb from the word Claude Code sampled for this turn, so the choice
 // stays put while the turn runs and changes from one turn to the next.
-export function pick(word: string): Verb {
+export function pick(word: string, verbs: readonly Verb[]): Verb {
   let hash = 5381
   for (let i = 0; i < word.length; i++) {
     hash = ((hash << 5) + hash + word.charCodeAt(i)) | 0
   }
 
-  return VERBS[Math.abs(hash) % VERBS.length]
+  return verbs[Math.abs(hash) % verbs.length]
 }
