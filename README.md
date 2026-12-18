@@ -14,6 +14,8 @@ Languages: Japanese, Spanish, French, German, Korean and Hindi. Languages not wr
 
 The verb changes every turn, so the words you see most are the ones you learn.
 
+![Spinner verbs in Japanese, then in Hindi after switching languages](assets/demo-usage.gif)
+
 ## Install
 
 At the prompt of a Claude Code session in a terminal:
@@ -23,6 +25,8 @@ At the prompt of a Claude Code session in a terminal:
 ```
 
 Answer `y` to add the marketplace, pick a scope (user scope turns it on in every session), then choose the language you want to learn.
+
+![Installing the plugin and choosing a language](assets/demo-install.gif)
 
 From a shell:
 
