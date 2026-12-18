@@ -1,6 +1,6 @@
 {
   "name": "language-verbs",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "Learn a language while Claude Code works: the spinner shows simple verbs with their translations.",
   "author": {
     "name": "Akshat Jain"

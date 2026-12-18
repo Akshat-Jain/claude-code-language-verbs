@@ -10,13 +10,13 @@ const STORE_KEY = 'isEnabled'
 const IS_ENABLED = { plugin: 'language-verbs', key: 'isEnabled' } as const
 const isEnabled = atom(IS_ENABLED, true)
 
-const USAGE = `Usage: /${COMMAND} setup | on | off | status`
+const USAGE = `Usage: /${COMMAND} on | off | status`
 
-// Claude Code's own options screen for this plugin: the one shown after install.
-const SETUP = { command: 'plugin', args: 'configure language-verbs' }
+// Claude Code's own screen for this plugin's options, the one shown at install.
+const CONFIGURE = '/plugin configure language-verbs'
 
 // `options.language` is what the person picked when installing (or later in
-// /language-verbs setup); a change there reloads this module with the new value.
+// /plugin configure language-verbs); a change there reloads this module.
 export const register: Register = (on, options) => {
   const language =
     typeof options.language === 'string' && options.language in LANGUAGES
@@ -27,8 +27,8 @@ export const register: Register = (on, options) => {
   on('session.start', async ($, e, next) => {
     await $.command.register({
       name: COMMAND,
-      description: 'Choose the language for the spinner verbs, or turn them on or off',
-      argumentHint: 'setup | on | off | status',
+      description: 'Turn the language-learning spinner verbs on or off',
+      argumentHint: 'on | off | status',
     })
     const stored = await $.store.get(STORE_KEY)
     await $.state.set(IS_ENABLED, stored !== false)
@@ -38,12 +38,6 @@ export const register: Register = (on, options) => {
 
   on('command.run', { command: COMMAND }, async ($, e) => {
     const arg = e.args.trim().toLowerCase()
-
-    if (arg === 'setup') {
-      await $.command.run(SETUP)
-
-      return {}
-    }
 
     if (arg === 'on' || arg === 'off') {
       const value = arg === 'on'
@@ -60,14 +54,10 @@ export const register: Register = (on, options) => {
     const current = await read($, isEnabled)
     const status =
       `${language} spinner verbs are ${current ? 'on' : 'off'}.` +
-      ` Change the language with /${COMMAND} setup.`
+      ` Change the language with ${CONFIGURE}.`
 
     return { text: arg === '' || arg === 'status' ? `${status}\n${USAGE}` : USAGE }
-  }).catch(($, e) =>
-    e.args.trim().toLowerCase() === 'setup'
-      ? { text: 'Could not open the language screen. Run /plugin configure language-verbs instead.' }
-      : { text: `/${COMMAND} could not run. ${USAGE}` },
-  )
+  }).catch(() => ({ text: `/${COMMAND} could not run. ${USAGE}` }))
 
   on('ui.render', { component: 'Spinner' }, async ($, e, next) => {
     // The desktop app puts the step's own words here ("Creating notes.md"),

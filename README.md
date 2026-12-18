@@ -35,13 +35,13 @@ Requires a recent version of Claude Code (plugins with hooks modules).
 ## Commands
 
 ```
-/language-verbs setup    # choose the language to learn
 /language-verbs off      # back to Claude Code's own verbs
 /language-verbs on       # your language's verbs again
 /language-verbs status   # which one is active
+/plugin configure language-verbs   # change the language
 ```
 
-`setup` opens the same language screen you saw when installing. Your language and the on/off choice are remembered across sessions. To remove the plugin completely, run `/plugin uninstall language-verbs`; nothing is left behind in your settings.
+`/plugin configure language-verbs` opens the same language screen you saw when installing. Your language and the on/off choice are remembered across sessions. To remove the plugin completely, run `/plugin uninstall language-verbs`; nothing is left behind in your settings.
 
 ## Notes
 
