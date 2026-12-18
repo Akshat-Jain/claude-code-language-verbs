@@ -1,0 +1,6 @@
+{
+  "name": "language-verbs",
+  "description": "Spinner verbs that teach you a language while Claude Code works.",
+  "owner": { "name": "Akshat Jain" },
+  "plugins": [{ "name": "language-verbs", "source": "./" }]
+}
